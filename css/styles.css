@@ -1,0 +1,502 @@
+/* ========================================
+   CSS Custom Properties (Design Tokens)
+   ======================================== */
+:root {
+    /* Colors */
+    --color-bg: #1a1a2e;
+    --color-bg-secondary: #16213e;
+    --color-surface: #0f3460;
+    --color-accent: #e94560;
+    --color-accent-hover: #ff6b6b;
+    --color-text: #eaeaea;
+    --color-text-muted: #a0a0a0;
+    --color-success: #4ecca3;
+    --color-warning: #ffc93c;
+    
+    /* Session Colors */
+    --color-pomodoro: #e94560;
+    --color-short-break: #4ecca3;
+    --color-long-break: #3b82f6;
+    
+    /* Typography */
+    --font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    --font-size-xs: 0.75rem;
+    --font-size-sm: 0.875rem;
+    --font-size-base: 1rem;
+    --font-size-lg: 1.25rem;
+    --font-size-xl: 1.5rem;
+    --font-size-2xl: 2rem;
+    --font-size-3xl: 3rem;
+    --font-size-4xl: 4rem;
+    
+    /* Spacing */
+    --spacing-xs: 0.25rem;
+    --spacing-sm: 0.5rem;
+    --spacing-md: 1rem;
+    --spacing-lg: 1.5rem;
+    --spacing-xl: 2rem;
+    --spacing-2xl: 3rem;
+    
+    /* Border Radius */
+    --radius-sm: 0.25rem;
+    --radius-md: 0.5rem;
+    --radius-lg: 1rem;
+    --radius-full: 9999px;
+    
+    /* Transitions */
+    --transition-fast: 150ms ease;
+    --transition-base: 250ms ease;
+    --transition-slow: 350ms ease;
+    
+    /* Shadows */
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.2);
+    --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.3);
+    --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.4);
+    
+    /* Progress Ring */
+    --progress-circumference: 565.48; /* 2 * PI * 90 */
+}
+
+/* ========================================
+   Reset & Base Styles
+   ======================================== */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html {
+    font-size: 16px;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+    font-family: var(--font-family);
+    background: linear-gradient(135deg, var(--color-bg) 0%, var(--color-bg-secondary) 100%);
+    color: var(--color-text);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--spacing-md);
+    line-height: 1.5;
+}
+
+/* ========================================
+   App Container
+   ======================================== */
+.app-container {
+    width: 100%;
+    max-width: 480px;
+    background: var(--color-surface);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lg);
+    padding: var(--spacing-xl);
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-lg);
+}
+
+/* ========================================
+   Header
+   ======================================== */
+.app-header {
+    text-align: center;
+}
+
+.app-header h1 {
+    font-size: var(--font-size-2xl);
+    font-weight: 600;
+    color: var(--color-text);
+    letter-spacing: -0.02em;
+}
+
+/* ========================================
+   Timer Display
+   ======================================== */
+.timer-display {
+    display: flex;
+    justify-content: center;
+    padding: var(--spacing-md) 0;
+}
+
+.progress-ring-container {
+    position: relative;
+    width: 240px;
+    height: 240px;
+}
+
+.progress-ring {
+    width: 100%;
+    height: 100%;
+    transform: rotate(-90deg);
+}
+
+.progress-ring-bg {
+    fill: none;
+    stroke: rgba(255, 255, 255, 0.1);
+    stroke-width: 8;
+}
+
+.progress-ring-progress {
+    fill: none;
+    stroke: var(--color-pomodoro);
+    stroke-width: 8;
+    stroke-linecap: round;
+    stroke-dasharray: var(--progress-circumference);
+    stroke-dashoffset: 0;
+    transition: stroke-dashoffset var(--transition-base), stroke var(--transition-base);
+}
+
+.timer-text {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xs);
+}
+
+.time-display {
+    font-size: var(--font-size-4xl);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+}
+
+.session-label {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+}
+
+/* ========================================
+   Session Info
+   ======================================== */
+.session-info {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--spacing-sm);
+}
+
+.session-counter {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+}
+
+.session-indicators {
+    display: flex;
+    gap: var(--spacing-sm);
+}
+
+.indicator {
+    width: 12px;
+    height: 12px;
+    border-radius: var(--radius-full);
+    background: rgba(255, 255, 255, 0.2);
+    transition: background var(--transition-base), transform var(--transition-base);
+}
+
+.indicator.completed {
+    background: var(--color-pomodoro);
+    transform: scale(1.1);
+}
+
+/* ========================================
+   Controls
+   ======================================== */
+.controls {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-lg);
+}
+
+/* Session Tabs */
+.session-tabs {
+    display: flex;
+    background: rgba(0, 0, 0, 0.2);
+    border-radius: var(--radius-md);
+    padding: var(--spacing-xs);
+    gap: var(--spacing-xs);
+}
+
+.tab-btn {
+    flex: 1;
+    padding: var(--spacing-sm) var(--spacing-md);
+    border: none;
+    background: transparent;
+    color: var(--color-text-muted);
+    font-family: inherit;
+    font-size: var(--font-size-sm);
+    font-weight: 500;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: all var(--transition-fast);
+}
+
+.tab-btn:hover {
+    color: var(--color-text);
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.tab-btn:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+}
+
+.tab-btn.active {
+    background: var(--color-accent);
+    color: white;
+}
+
+/* Timer Buttons */
+.timer-buttons {
+    display: flex;
+    gap: var(--spacing-sm);
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--spacing-sm);
+    padding: var(--spacing-md) var(--spacing-lg);
+    border: 2px solid transparent;
+    border-radius: var(--radius-md);
+    font-family: inherit;
+    font-size: var(--font-size-base);
+    font-weight: 600;
+    cursor: pointer;
+    transition: all var(--transition-fast);
+    min-width: 100px;
+}
+
+.btn:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+}
+
+.btn-icon {
+    width: 18px;
+    height: 18px;
+    fill: currentColor;
+}
+
+.btn-primary {
+    background: var(--color-accent);
+    color: white;
+    border-color: var(--color-accent);
+}
+
+.btn-primary:hover:not(:disabled) {
+    background: var(--color-accent-hover);
+    border-color: var(--color-accent-hover);
+    transform: translateY(-1px);
+}
+
+.btn-primary:active:not(:disabled) {
+    transform: translateY(0);
+}
+
+.btn-secondary {
+    background: var(--color-warning);
+    color: var(--color-bg);
+    border-color: var(--color-warning);
+}
+
+.btn-secondary:hover:not(:disabled) {
+    filter: brightness(1.1);
+    transform: translateY(-1px);
+}
+
+.btn-secondary:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.btn-outline {
+    background: transparent;
+    color: var(--color-text-muted);
+    border-color: var(--color-text-muted);
+}
+
+.btn-outline:hover:not(:disabled) {
+    color: var(--color-text);
+    border-color: var(--color-text);
+    background: rgba(255, 255, 255, 0.1);
+}
+
+/* ========================================
+   Footer
+   ======================================== */
+.app-footer {
+    text-align: center;
+    padding-top: var(--spacing-md);
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.keyboard-hint {
+    font-size: var(--font-size-xs);
+    color: var(--color-text-muted);
+}
+
+kbd {
+    display: inline-block;
+    padding: var(--spacing-xs) var(--spacing-sm);
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: var(--radius-sm);
+    font-family: inherit;
+    font-size: var(--font-size-xs);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+/* ========================================
+   Session Color Themes
+   ======================================== */
+.theme-pomodoro .progress-ring-progress {
+    stroke: var(--color-pomodoro);
+}
+
+.theme-pomodoro .tab-btn.active {
+    background: var(--color-pomodoro);
+}
+
+.theme-pomodoro .indicator.completed {
+    background: var(--color-pomodoro);
+}
+
+.theme-shortBreak .progress-ring-progress {
+    stroke: var(--color-short-break);
+}
+
+.theme-shortBreak .tab-btn.active {
+    background: var(--color-short-break);
+}
+
+.theme-longBreak .progress-ring-progress {
+    stroke: var(--color-long-break);
+}
+
+.theme-longBreak .tab-btn.active {
+    background: var(--color-long-break);
+}
+
+/* ========================================
+   Responsive Design
+   ======================================== */
+@media (max-width: 480px) {
+    .app-container {
+        padding: var(--spacing-lg);
+    }
+    
+    .progress-ring-container {
+        width: 200px;
+        height: 200px;
+    }
+    
+    .time-display {
+        font-size: var(--font-size-3xl);
+    }
+    
+    .timer-buttons {
+        flex-direction: column;
+    }
+    
+    .btn {
+        width: 100%;
+    }
+    
+    .keyboard-hint {
+        display: none;
+    }
+}
+
+@media (max-width: 320px) {
+    .progress-ring-container {
+        width: 180px;
+        height: 180px;
+    }
+    
+    .time-display {
+        font-size: var(--font-size-2xl);
+    }
+}
+
+/* ========================================
+   Accessibility
+   ======================================== */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
+/* High contrast mode support */
+@media (prefers-contrast: high) {
+    .progress-ring-progress {
+        stroke-width: 10;
+    }
+    
+    .btn {
+        border-width: 3px;
+    }
+}
+
+/* Focus visible for keyboard navigation */
+.tab-btn:focus,
+.btn:focus {
+    outline: none;
+}
+
+.tab-btn:focus-visible,
+.btn:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+}
+
+/* ========================================
+   Animations
+   ======================================== */
+@keyframes pulse {
+    0%, 100% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0.7;
+    }
+}
+
+.timer-running .time-display {
+    animation: pulse 2s ease-in-out infinite;
+}
+
+/* Notification animation */
+@keyframes shake {
+    0%, 100% {
+        transform: translateX(0);
+    }
+    25% {
+        transform: translateX(-5px);
+    }
+    75% {
+        transform: translateX(5px);
+    }
+}
+
+.session-complete {
+    animation: shake 0.5s ease-in-out;
+}
