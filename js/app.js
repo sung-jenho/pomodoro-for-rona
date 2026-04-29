@@ -24,6 +24,9 @@ const App = (function() {
         // Initialize UI and get cached elements
         const elements = UIModule.init();
         
+        // Initialize Ambient Sounds
+        AmbientSoundsModule.init();
+        
         // Bind all event listeners
         bindTimerEvents();
         bindUIEvents(elements);
@@ -52,15 +55,18 @@ const App = (function() {
         // Timer started
         TimerModule.on('start', () => {
             UIModule.setRunningState(true);
+            AmbientSoundsModule.startSession();
         });
 
         // Timer paused
         TimerModule.on('pause', () => {
             UIModule.setRunningState(false);
+            AmbientSoundsModule.stopSession();
         });
 
         // Timer reset
         TimerModule.on('reset', () => {
+            AmbientSoundsModule.stopSession();
             updateUI();
         });
 
@@ -72,6 +78,9 @@ const App = (function() {
         // Session completed
         TimerModule.on('sessionComplete', (data) => {
             const sessionLabel = getSessionLabel(data.session);
+            
+            // Stop ambient sounds
+            AmbientSoundsModule.stopSession();
             
             // Show visual feedback
             UIModule.showSessionComplete();

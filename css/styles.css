@@ -6,17 +6,17 @@
     --color-bg: #1a1a2e;
     --color-bg-secondary: #16213e;
     --color-surface: #0f3460;
-    --color-accent: #e94560;
-    --color-accent-hover: #ff6b6b;
+    --color-accent: #FF4757;
+    --color-accent-hover: #FF6B75;
     --color-text: #eaeaea;
     --color-text-muted: #a0a0a0;
-    --color-success: #4ecca3;
-    --color-warning: #ffc93c;
+    --color-success: #2ECC71;
+    --color-warning: #FFA502;
     
     /* Session Colors */
-    --color-pomodoro: #e94560;
-    --color-short-break: #4ecca3;
-    --color-long-break: #3b82f6;
+    --color-pomodoro: #FF4757;
+    --color-short-break: #2ECC71;
+    --color-long-break: #5DADE2;
     
     /* Typography */
     --font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
@@ -86,15 +86,24 @@ body {
     line-height: 1.5;
 }
 
+.bg {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: -1;
+}
+
 /* ========================================
    App Container
    ======================================== */
 .app-container {
     width: 100%;
     max-width: 480px;
-    background: var(--color-surface);
+    background: transparent;
     border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-lg);
     padding: var(--spacing-xl);
     display: flex;
     flex-direction: column;
@@ -113,6 +122,7 @@ body {
     font-weight: 600;
     color: var(--color-text);
     letter-spacing: -0.02em;
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
 }
 
 /* ========================================
@@ -168,13 +178,15 @@ body {
     font-weight: 700;
     font-variant-numeric: tabular-nums;
     letter-spacing: -0.02em;
+    text-shadow: 0 3px 10px rgba(0, 0, 0, 0.7);
 }
 
 .session-label {
     font-size: var(--font-size-sm);
-    color: var(--color-text-muted);
+    color: var(--color-text);
     text-transform: uppercase;
     letter-spacing: 0.1em;
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.8);
 }
 
 /* ========================================
@@ -189,7 +201,8 @@ body {
 
 .session-counter {
     font-size: var(--font-size-sm);
-    color: var(--color-text-muted);
+    color: var(--color-text);
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.8);
 }
 
 .session-indicators {
@@ -222,7 +235,8 @@ body {
 /* Session Tabs */
 .session-tabs {
     display: flex;
-    background: rgba(0, 0, 0, 0.2);
+    background: rgba(0, 0, 0, 0.35);
+    backdrop-filter: blur(8px);
     border-radius: var(--radius-md);
     padding: var(--spacing-xs);
     gap: var(--spacing-xs);
@@ -240,17 +254,19 @@ body {
     border-radius: var(--radius-sm);
     cursor: pointer;
     transition: all var(--transition-fast);
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
 }
 
 .tab-btn:hover {
     color: var(--color-text);
-    background: rgba(255, 255, 255, 0.1);
+    background: rgba(66, 49, 3, 0.1);
 }
 
 .tab-btn:focus-visible {
     outline: 2px solid var(--color-accent);
     outline-offset: 2px;
 }
+
 
 .tab-btn.active {
     background: var(--color-accent);
@@ -310,7 +326,7 @@ body {
 
 .btn-secondary {
     background: var(--color-warning);
-    color: var(--color-bg);
+    color: white;
     border-color: var(--color-warning);
 }
 
@@ -325,9 +341,10 @@ body {
 }
 
 .btn-outline {
-    background: transparent;
-    color: var(--color-text-muted);
-    border-color: var(--color-text-muted);
+    background: rgba(255, 255, 255, 0.2);
+    backdrop-filter: blur(4px);
+    color: var(--color-text);
+    border-color: rgba(255, 255, 255, 0.4);
 }
 
 .btn-outline:hover:not(:disabled) {
@@ -342,22 +359,24 @@ body {
 .app-footer {
     text-align: center;
     padding-top: var(--spacing-md);
-    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    border-top: 1px solid rgba(255, 255, 255, 0.2);
 }
 
 .keyboard-hint {
     font-size: var(--font-size-xs);
     color: var(--color-text-muted);
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
 }
 
 kbd {
     display: inline-block;
     padding: var(--spacing-xs) var(--spacing-sm);
-    background: rgba(255, 255, 255, 0.1);
+    background: rgba(0, 0, 0, 0.4);
     border-radius: var(--radius-sm);
     font-family: inherit;
     font-size: var(--font-size-xs);
     border: 1px solid rgba(255, 255, 255, 0.2);
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
 }
 
 /* ========================================
@@ -500,3 +519,103 @@ kbd {
 .session-complete {
     animation: shake 0.5s ease-in-out;
 }
+
+/* ========================================
+   Ambient Sounds
+   ======================================== */
+.ambient-section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-md);
+}
+
+.ambient-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-md);
+}
+
+.ambient-label {
+    font-size: var(--font-size-sm);
+    color: var(--color-text);
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+}
+
+.ambient-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    background: rgba(255, 255, 255, 0.15);
+    backdrop-filter: blur(4px);
+    border: 2px solid rgba(255, 255, 255, 0.2);
+    border-radius: var(--radius-md);
+    color: var(--color-text);
+    cursor: pointer;
+    transition: all var(--transition-fast);
+}
+
+.ambient-btn:hover {
+    background: rgba(255, 255, 255, 0.25);
+    border-color: rgba(255, 255, 255, 0.3);
+}
+
+.ambient-btn.active {
+    background: var(--color-success);
+    border-color: var(--color-success);
+    color: white;
+}
+
+.ambient-icon {
+    width: 20px;
+    height: 20px;
+    fill: currentColor;
+}
+
+.ambient-controls {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--spacing-sm);
+}
+
+.ambient-sound-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--spacing-xs);
+    padding: var(--spacing-md);
+    background: rgba(0, 0, 0, 0.25);
+    backdrop-filter: blur(4px);
+    border: 2px solid rgba(255, 255, 255, 0.15);
+    border-radius: var(--radius-md);
+    color: var(--color-text-muted);
+    font-size: var(--font-size-xs);
+    font-weight: 500;
+    cursor: pointer;
+    transition: all var(--transition-fast);
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+}
+
+.ambient-sound-btn:hover {
+    background: rgba(0, 0, 0, 0.35);
+    border-color: rgba(255, 255, 255, 0.25);
+    color: var(--color-text);
+}
+
+.ambient-sound-btn.active {
+    background: var(--color-success);
+    border-color: var(--color-success);
+    color: white;
+}
+
+.ambient-sound-btn svg {
+    width: 24px;
+    height: 24px;
+    fill: currentColor;
+}
+
+
