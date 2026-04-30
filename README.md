@@ -49,16 +49,18 @@ A clean, modular Pomodoro Timer built with vanilla JavaScript following professi
 ## Project Structure
 
 ```
-pomodoro-timer/
-├── index.html          # Main HTML with semantic markup
+pomodoro-for-rona/
+├── index.html              # Main HTML with semantic markup
 ├── css/
-│   └── styles.css      # Responsive styles with CSS custom properties
+│   └── styles.css          # Responsive styles with CSS custom properties
 ├── js/
-│   ├── timer.js        # Timer logic and state management
-│   ├── ui.js           # DOM manipulation and visual updates
-│   └── app.js          # Initialization and event coordination
-└── assets/
-    └── sounds/         # Optional audio files
+│   ├── timer.js            # Timer logic and state management
+│   ├── ui.js               # DOM manipulation and visual updates
+│   ├── ambient-sounds.js   # Ambient sound playback (audio files or synthesized)
+│   └── app.js              # Initialization and event coordination
+├── sounds/                 # Ambient audio files (rain.wav, fireplace.mp3, etc.)
+└── images/
+    └── background.gif      # Animated background image
 ```
 
 ## Architecture
@@ -165,6 +167,7 @@ Requires Web Audio API and CSS Custom Properties support.
 3. **Event-Driven Architecture**: Modules communicate via events, not direct calls
 4. **Progressive Enhancement**: Works without JavaScript (displays initial state)
 5. **Mobile-First**: Responsive design starts from smallest screens
+6. **Graceful Fallback**: Ambient sounds use real audio files when available, synthesized via Web Audio API as fallback
 
 ## License
 

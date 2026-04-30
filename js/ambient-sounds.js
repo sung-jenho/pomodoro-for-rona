@@ -1,34 +1,35 @@
 /**
  * Ambient Sounds Module
  * Handles ambient background sounds during focus and break sessions
+ * Supports real audio files (preferred) with Web Audio API synthesis as fallback
  */
 
-const AmbientSoundsModule = (function() {
+const AmbientSoundsModule = (function () {
     'use strict';
 
     // ========================================
     // Configuration
     // ========================================
     const SOUNDS = {
-        rain: { name: 'Rain', type: 'rain' },
-        coffee: { name: 'Coffee Shop', type: 'coffee' },
-        forest: { name: 'Forest', type: 'forest' },
-        waves: { name: 'Waves', type: 'waves' },
-        none: { name: 'None', type: 'none' }
+        rain: { name: 'Rain', file: 'sounds/rain.wav' },
+        fireplace: { name: 'Fireplace', file: 'sounds/fireplace.mp3' },
+        forest: { name: 'Forest', file: 'sounds/forest.wav' },
+        waves: { name: 'Waves', file: 'sounds/waves.wav' },
+        none: { name: 'None', file: null }
     };
 
-    const STORAGE_KEY = 'ambientSoundPreference';
+    const STORAGE_KEY = 'ambientVolumes';
 
     // ========================================
     // State
     // ========================================
     let state = {
-        currentSound: 'none',
-        isPlaying: false,
+        enabled: false,
+        volumes: { rain: 0, fireplace: 0, forest: 0, waves: 0 },
+        audioElements: {},
+        fallbackSounds: {},
         audioContext: null,
-        oscillators: [],
-        gainNodes: [],
-        enabled: false
+        activeNodes: { rain: [], fireplace: [], forest: [], waves: [] }
     };
 
     // ========================================
@@ -36,31 +37,97 @@ const AmbientSoundsModule = (function() {
     // ========================================
     function init() {
         loadPreference();
-        initAudioContext();
+        preloadAudioFiles();
         bindEvents();
+        initLottie();
         updateUI();
     }
 
-    function initAudioContext() {
+    function initLottie() {
+        const rainContainer = document.getElementById('rain-lottie');
+        if (rainContainer) {
+            lottie.loadAnimation({
+                container: rainContainer,
+                renderer: 'svg',
+                loop: true,
+                autoplay: true,
+                path: 'lottiefiles/rain.json'
+            });
+        }
+
+        const fireContainer = document.getElementById('fire-lottie');
+        if (fireContainer) {
+            lottie.loadAnimation({
+                container: fireContainer,
+                renderer: 'svg',
+                loop: true,
+                autoplay: true,
+                path: 'lottiefiles/fire.json'
+            });
+        }
+
+        const forestContainer = document.getElementById('forest-lottie');
+        if (forestContainer) {
+            lottie.loadAnimation({
+                container: forestContainer,
+                renderer: 'svg',
+                loop: true,
+                autoplay: true,
+                path: 'lottiefiles/deer.json'
+            });
+        }
+
+        const wavesContainer = document.getElementById('waves-lottie');
+        if (wavesContainer) {
+            lottie.loadAnimation({
+                container: wavesContainer,
+                renderer: 'svg',
+                loop: true,
+                autoplay: true,
+                path: 'lottiefiles/waves.json'
+            });
+        }
+    }
+
+    function preloadAudioFiles() {
+        Object.keys(SOUNDS).forEach(key => {
+            if (key === 'none' || !SOUNDS[key].file) return;
+
+            const audio = new Audio(SOUNDS[key].file);
+            audio.loop = true;
+            audio.volume = 1; // volume is controlled per-track via sliders
+            audio.preload = 'auto';
+
+            audio.addEventListener('error', () => {
+                console.info(`Audio file not found for "${key}", will use synthesized fallback.`);
+                state.fallbackSounds[key] = true;
+            });
+
+            state.audioElements[key] = audio;
+        });
+    }
+
+    function getAudioContext() {
         if (!state.audioContext) {
             state.audioContext = new (window.AudioContext || window.webkitAudioContext)();
         }
+        return state.audioContext;
     }
 
     function bindEvents() {
         const ambientToggle = document.getElementById('ambient-toggle');
-        const ambientControls = document.getElementById('ambient-controls');
-        const soundBtns = document.querySelectorAll('.ambient-sound-btn');
+        const sliders = document.querySelectorAll('.volume-slider');
 
         if (ambientToggle) {
             ambientToggle.addEventListener('click', toggleAmbient);
         }
 
-        if (soundBtns) {
-            soundBtns.forEach(btn => {
-                btn.addEventListener('click', (e) => {
-                    const sound = btn.dataset.sound;
-                    setSound(sound);
+        if (sliders) {
+            sliders.forEach(slider => {
+                slider.addEventListener('input', (e) => {
+                    const sound = e.target.dataset.sound;
+                    const vol = parseInt(e.target.value, 10);
+                    setVolume(sound, vol);
                 });
             });
         }
@@ -74,75 +141,110 @@ const AmbientSoundsModule = (function() {
         savePreference();
         updateUI();
 
-        if (state.enabled && state.isPlaying) {
-            play();
-        } else if (!state.enabled) {
-            stop();
+        if (state.enabled) {
+            playActive();
+        } else {
+            stopAll();
         }
     }
 
-    function setSound(soundType) {
-        if (!SOUNDS[soundType]) return;
+    function setVolume(soundType, val) {
+        if (!SOUNDS[soundType] || soundType === 'none') return;
 
-        state.currentSound = soundType;
+        state.volumes[soundType] = val;
         savePreference();
-        updateUI();
 
-        // If playing, switch to new sound
-        if (state.isPlaying) {
-            stop();
-            if (state.enabled && soundType !== 'none') {
-                play();
+        // immediately apply if playing
+        if (state.enabled) {
+            if (val > 0) {
+                playSpecific(soundType);
+                updateLiveVolume(soundType);
+            } else {
+                stopSpecific(soundType);
             }
         }
     }
 
-    function play() {
-        if (!state.enabled || state.currentSound === 'none') return;
-        if (state.isPlaying) return;
+    function updateLiveVolume(soundType) {
+        const audio = state.audioElements[soundType];
+        if (audio) {
+            audio.volume = state.volumes[soundType] / 100;
+        }
+    }
 
-        initAudioContext();
+    function playActive() {
+        if (!state.enabled) return;
+        Object.keys(state.volumes).forEach(key => {
+            if (state.volumes[key] > 0) {
+                playSpecific(key);
+                updateLiveVolume(key);
+            }
+        });
+    }
 
-        if (state.audioContext.state === 'suspended') {
-            state.audioContext.resume().then(() => {
-                startSound();
-            });
+    function playSpecific(key) {
+        if (!state.enabled || state.volumes[key] === 0) return;
+
+        if (state.fallbackSounds[key] || !state.audioElements[key]) {
+            playSynthesized(key);
         } else {
-            startSound();
+            const audio = state.audioElements[key];
+            if (audio.paused) {
+                audio.play().catch(() => { });
+            }
         }
     }
 
-    function stop() {
-        state.oscillators.forEach(osc => osc.stop());
-        state.gainNodes.forEach(gain => gain.disconnect());
-        state.oscillators = [];
-        state.gainNodes = [];
-        state.isPlaying = false;
+    function stopAll() {
+        Object.keys(SOUNDS).forEach(key => {
+            if (key !== 'none') stopSpecific(key);
+        });
+    }
+
+    function stopSpecific(key) {
+        // Stop Audio element
+        const audio = state.audioElements[key];
+        if (audio && !audio.paused) {
+            audio.pause();
+        }
+
+        // Stop synthesized
+        if (state.activeNodes[key]) {
+            state.activeNodes[key].forEach(node => {
+                try {
+                    if (node.stop) node.stop();
+                    if (node.disconnect) node.disconnect();
+                } catch (e) { }
+            });
+            state.activeNodes[key] = [];
+        }
     }
 
     // ========================================
-    // Sound Generation
+    // Synthesized Sound Generation (Fallback)
     // ========================================
-    function startSound() {
-        switch (state.currentSound) {
-            case 'rain':
-                createRainSound();
-                break;
-            case 'coffee':
-                createCoffeeSound();
-                break;
-            case 'forest':
-                createForestSound();
-                break;
-            case 'waves':
-                createWavesSound();
-                break;
+    function playSynthesized(key) {
+        if (state.activeNodes[key] && state.activeNodes[key].length > 0) return; // Already synth playing
+
+        const ctx = getAudioContext();
+        if (ctx.state === 'suspended') {
+            ctx.resume().then(() => startSynthesizedSound(key));
+        } else {
+            startSynthesizedSound(key);
         }
-        state.isPlaying = true;
+    }
+
+    function startSynthesizedSound(key) {
+        switch (key) {
+            case 'rain': createRainSound(); break;
+            case 'fireplace': createFireplaceSound(); break;
+            case 'forest': createForestSound(); break;
+            case 'waves': createWavesSound(); break;
+        }
     }
 
     function createNoiseBuffer(duration = 2) {
-        const ctx = state.audioContext;
+        const ctx = getAudioContext();
         const bufferSize = ctx.sampleRate * duration;
         const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
         const data = buffer.getChannelData(0);
@@ -154,16 +256,14 @@ const AmbientSoundsModule = (function() {
     }
 
     function createRainSound() {
-        const ctx = state.audioContext;
+        const ctx = getAudioContext();
         const now = ctx.currentTime;
         const noiseBuffer = createNoiseBuffer();
 
-        // Create white noise source
         const noiseSource = ctx.createBufferSource();
         noiseSource.buffer = noiseBuffer;
         noiseSource.loop = true;
 
-        // Filter the noise to make it sound like rain (mid-to-high frequencies)
         const filter1 = ctx.createBiquadFilter();
         filter1.type = 'highpass';
         filter1.frequency.value = 1500;
@@ -172,11 +272,9 @@ const AmbientSoundsModule = (function() {
         filter2.type = 'lowpass';
         filter2.frequency.value = 8000;
 
-        // Main volume
         const gainNode = ctx.createGain();
-        gainNode.gain.value = 0.15;
+        gainNode.gain.value = (state.volumes.rain / 100) * 0.3;
 
-        // Add some gentle modulation
         const lfo = ctx.createOscillator();
         const lfoGain = ctx.createGain();
         lfo.frequency.value = 0.3;
@@ -193,21 +291,18 @@ const AmbientSoundsModule = (function() {
         noiseSource.start(now);
         lfo.start(now);
 
-        state.oscillators.push(noiseSource, lfo);
-        state.gainNodes.push(gainNode, filter1, filter2, lfoGain);
+        state.activeNodes.rain.push(noiseSource, lfo, gainNode, filter1, filter2, lfoGain);
     }
 
-    function createCoffeeSound() {
-        const ctx = state.audioContext;
+    function createFireplaceSound() {
+        const ctx = getAudioContext();
         const now = ctx.currentTime;
         const noiseBuffer = createNoiseBuffer();
 
-        // Main noise layer
         const noiseSource = ctx.createBufferSource();
         noiseSource.buffer = noiseBuffer;
         noiseSource.loop = true;
 
-        // Filter for coffee shop chatter (emphasize mid frequencies)
         const filter1 = ctx.createBiquadFilter();
         filter1.type = 'highpass';
         filter1.frequency.value = 200;
@@ -217,9 +312,8 @@ const AmbientSoundsModule = (function() {
         filter2.frequency.value = 4000;
 
         const gainNode = ctx.createGain();
-        gainNode.gain.value = 0.12;
+        gainNode.gain.value = (state.volumes.fireplace / 100) * 0.24;
 
-        // Add some tonal elements underneath
         const tone1 = ctx.createOscillator();
         tone1.frequency.value = 200;
         tone1.type = 'sine';
@@ -247,30 +341,26 @@ const AmbientSoundsModule = (function() {
         tone1.start(now);
         tone2.start(now);
 
-        state.oscillators.push(noiseSource, tone1, tone2);
-        state.gainNodes.push(gainNode, filter1, filter2, tone1Gain, tone2Gain);
+        state.activeNodes.fireplace.push(noiseSource, tone1, tone2, gainNode, filter1, filter2, tone1Gain, tone2Gain);
     }
 
     function createForestSound() {
-        const ctx = state.audioContext;
+        const ctx = getAudioContext();
         const now = ctx.currentTime;
         const noiseBuffer = createNoiseBuffer();
 
-        // Soft noise base
         const noiseSource = ctx.createBufferSource();
         noiseSource.buffer = noiseBuffer;
         noiseSource.loop = true;
 
-        // Filter for forest ambiance (warm, gentle)
         const filter = ctx.createBiquadFilter();
         filter.type = 'lowpass';
         filter.frequency.value = 3000;
 
         const gainNode = ctx.createGain();
-        gainNode.gain.value = 0.1;
+        gainNode.gain.value = (state.volumes.forest / 100) * 0.2;
 
-        // Add soft tonal elements for birds/natural sounds
-        const tones = [150, 180, 220, 280].map(freq => {
+        [150, 180, 220, 280].map(freq => {
             const osc = ctx.createOscillator();
             osc.frequency.value = freq;
             osc.type = 'sine';
@@ -292,10 +382,7 @@ const AmbientSoundsModule = (function() {
             osc.start(now);
             lfo.start(now);
 
-            state.oscillators.push(osc, lfo);
-            state.gainNodes.push(gain, lfoGain);
-
-            return { osc, gain };
+            state.activeNodes.forest.push(osc, lfo, gain, lfoGain);
         });
 
         noiseSource.connect(filter);
@@ -304,21 +391,18 @@ const AmbientSoundsModule = (function() {
 
         noiseSource.start(now);
 
-        state.oscillators.push(noiseSource);
-        state.gainNodes.push(gainNode, filter);
+        state.activeNodes.forest.push(noiseSource, gainNode, filter);
     }
 
     function createWavesSound() {
-        const ctx = state.audioContext;
+        const ctx = getAudioContext();
         const now = ctx.currentTime;
         const noiseBuffer = createNoiseBuffer();
 
-        // Soft noise base
         const noiseSource = ctx.createBufferSource();
         noiseSource.buffer = noiseBuffer;
         noiseSource.loop = true;
 
-        // Filter for wave sounds (low frequency emphasis)
         const filter1 = ctx.createBiquadFilter();
         filter1.type = 'lowpass';
         filter1.frequency.value = 2000;
@@ -328,16 +412,14 @@ const AmbientSoundsModule = (function() {
         filter2.frequency.value = 100;
 
         const gainNode = ctx.createGain();
-        gainNode.gain.value = 0.13;
+        gainNode.gain.value = (state.volumes.waves / 100) * 0.26;
 
-        // Add low-frequency swell
         const baseTone = ctx.createOscillator();
         baseTone.frequency.value = 60;
         baseTone.type = 'sine';
         const baseToneGain = ctx.createGain();
         baseToneGain.gain.value = 0.03;
 
-        // Modulate for wave-like effect
         const lfo = ctx.createOscillator();
         lfo.frequency.value = 0.15;
         const lfoGain = ctx.createGain();
@@ -358,8 +440,7 @@ const AmbientSoundsModule = (function() {
         baseTone.start(now);
         lfo.start(now);
 
-        state.oscillators.push(noiseSource, baseTone, lfo);
-        state.gainNodes.push(gainNode, filter1, filter2, baseToneGain, lfoGain);
+        state.activeNodes.waves.push(noiseSource, baseTone, lfo, gainNode, filter1, filter2, baseToneGain, lfoGain);
     }
 
     // ========================================
@@ -368,30 +449,27 @@ const AmbientSoundsModule = (function() {
     function updateUI() {
         const ambientToggle = document.getElementById('ambient-toggle');
         const ambientControls = document.getElementById('ambient-controls');
-        const soundBtns = document.querySelectorAll('.ambient-sound-btn');
+        const sliders = document.querySelectorAll('.volume-slider');
 
-        // Update toggle button
         if (ambientToggle) {
-            if (state.enabled && state.currentSound !== 'none') {
+            let anyEnabled = Object.values(state.volumes).some(v => v > 0);
+            if (state.enabled && anyEnabled) {
                 ambientToggle.classList.add('active');
             } else {
                 ambientToggle.classList.remove('active');
             }
         }
 
-        // Show/hide controls
         if (ambientControls) {
-            ambientControls.style.display = state.enabled ? 'grid' : 'none';
+            ambientControls.style.display = state.enabled ? 'block' : 'none';
         }
 
-        // Update active button
-        soundBtns.forEach(btn => {
-            if (btn.dataset.sound === state.currentSound && state.enabled) {
-                btn.classList.add('active');
-            } else {
-                btn.classList.remove('active');
-            }
-        });
+        if (sliders) {
+            sliders.forEach(slider => {
+                const sound = slider.dataset.sound;
+                slider.value = state.volumes[sound] || 0;
+            });
+        }
     }
 
     // ========================================
@@ -399,8 +477,8 @@ const AmbientSoundsModule = (function() {
     // ========================================
     function savePreference() {
         const preference = {
-            sound: state.currentSound,
-            enabled: state.enabled
+            enabled: state.enabled,
+            volumes: state.volumes
         };
         localStorage.setItem(STORAGE_KEY, JSON.stringify(preference));
     }
@@ -409,11 +487,11 @@ const AmbientSoundsModule = (function() {
         try {
             const preference = JSON.parse(localStorage.getItem(STORAGE_KEY));
             if (preference) {
-                state.currentSound = preference.sound || 'none';
                 state.enabled = preference.enabled || false;
+                if (preference.volumes) state.volumes = preference.volumes;
             }
         } catch (e) {
-            console.warn('Could not load ambient sound preference');
+            console.warn('Could not load ambient volume preference');
         }
     }
 
@@ -421,13 +499,13 @@ const AmbientSoundsModule = (function() {
     // Event Integration
     // ========================================
     function startSession() {
-        if (state.enabled && state.currentSound !== 'none') {
-            play();
+        if (state.enabled) {
+            playActive();
         }
     }
 
     function stopSession() {
-        stop();
+        stopAll();
     }
 
     // ========================================
@@ -435,9 +513,9 @@ const AmbientSoundsModule = (function() {
     // ========================================
     return {
         init,
-        play,
-        stop,
-        setSound,
+        playActive,
+        stopAll,
+        setVolume,
         toggleAmbient,
         startSession,
         stopSession

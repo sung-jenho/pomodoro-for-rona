@@ -3,16 +3,18 @@
  * Handles all timer logic including countdown, session management, and state
  */
 
-const TimerModule = (function() {
+const TimerModule = (function () {
     'use strict';
 
     // ========================================
     // Configuration
     // ========================================
-    const DURATIONS = {
-        pomodoro: 25 * 60,      // 25 minutes in seconds
-        shortBreak: 5 * 60,     // 5 minutes
-        longBreak: 15 * 60      // 15 minutes
+    const savedDurations = JSON.parse(localStorage.getItem('pomodoro-durations')) || {};
+
+    let DURATIONS = {
+        pomodoro: (savedDurations.pomodoro || 25) * 60,
+        shortBreak: (savedDurations.shortBreak || 5) * 60,
+        longBreak: (savedDurations.longBreak || 15) * 60
     };
 
     const SESSION_TYPES = {
@@ -69,7 +71,7 @@ const TimerModule = (function() {
     // ========================================
     function start() {
         if (state.isRunning) return false;
-        
+
         state.isRunning = true;
         state.intervalId = setInterval(tick, 1000);
         emit('start', { session: state.currentSession, timeRemaining: state.timeRemaining });
@@ -78,7 +80,7 @@ const TimerModule = (function() {
 
     function pause() {
         if (!state.isRunning) return false;
-        
+
         state.isRunning = false;
         if (state.intervalId) {
             clearInterval(state.intervalId);
@@ -90,20 +92,20 @@ const TimerModule = (function() {
 
     function reset() {
         const wasRunning = state.isRunning;
-        
+
         if (state.intervalId) {
             clearInterval(state.intervalId);
             state.intervalId = null;
         }
-        
+
         state.isRunning = false;
         state.timeRemaining = DURATIONS[state.currentSession];
         state.totalTime = DURATIONS[state.currentSession];
-        
-        emit('reset', { 
-            session: state.currentSession, 
+
+        emit('reset', {
+            session: state.currentSession,
             timeRemaining: state.timeRemaining,
-            wasRunning 
+            wasRunning
         });
         return true;
     }
@@ -111,7 +113,7 @@ const TimerModule = (function() {
     function tick() {
         if (state.timeRemaining > 0) {
             state.timeRemaining--;
-            emit('tick', { 
+            emit('tick', {
                 timeRemaining: state.timeRemaining,
                 totalTime: state.totalTime,
                 progress: getProgress()
@@ -123,39 +125,46 @@ const TimerModule = (function() {
 
     function completeSession() {
         pause();
-        
+
         const completedSession = state.currentSession;
-        
+
         if (state.currentSession === SESSION_TYPES.POMODORO) {
             state.completedPomodoros++;
-            emit('pomodoroComplete', { 
-                count: state.completedPomodoros 
+            emit('pomodoroComplete', {
+                count: state.completedPomodoros
             });
         }
-        
-        emit('sessionComplete', { 
+
+        emit('sessionComplete', {
             session: completedSession,
             completedPomodoros: state.completedPomodoros
         });
-        
+
         // Auto-switch to next session
         switchToNextSession();
     }
 
     function switchToNextSession() {
+        let nextSession;
+
         if (state.currentSession === SESSION_TYPES.POMODORO) {
             // After pomodoro, determine break type
             if (state.completedPomodoros % POMODOROS_BEFORE_LONG_BREAK === 0) {
-                setSession(SESSION_TYPES.LONG_BREAK);
+                nextSession = SESSION_TYPES.LONG_BREAK;
             } else {
-                setSession(SESSION_TYPES.SHORT_BREAK);
+                nextSession = SESSION_TYPES.SHORT_BREAK;
             }
         } else {
             // After any break, return to pomodoro
-            setSession(SESSION_TYPES.POMODORO);
+            nextSession = SESSION_TYPES.POMODORO;
         }
-        
-        emit('autoSwitch', { 
+
+        // Set session silently (no sessionChange event) to avoid double updateUI
+        state.currentSession = nextSession;
+        state.timeRemaining = DURATIONS[nextSession];
+        state.totalTime = DURATIONS[nextSession];
+
+        emit('autoSwitch', {
             session: state.currentSession,
             completedPomodoros: state.completedPomodoros
         });
@@ -166,24 +175,46 @@ const TimerModule = (function() {
             console.error(`Invalid session type: ${sessionType}`);
             return false;
         }
-        
+
         const wasRunning = state.isRunning;
-        
+
         if (wasRunning) {
             pause();
         }
-        
+
         state.currentSession = sessionType;
         state.timeRemaining = DURATIONS[sessionType];
         state.totalTime = DURATIONS[sessionType];
-        
-        emit('sessionChange', { 
+
+        emit('sessionChange', {
             session: sessionType,
             timeRemaining: state.timeRemaining,
             wasRunning
         });
-        
+
         return true;
+    }
+
+    function updateDurations(newPomodoro, newShortBreak, newLongBreak) {
+        DURATIONS.pomodoro = newPomodoro * 60;
+        DURATIONS.shortBreak = newShortBreak * 60;
+        DURATIONS.longBreak = newLongBreak * 60;
+
+        localStorage.setItem('pomodoro-durations', JSON.stringify({
+            pomodoro: newPomodoro,
+            shortBreak: newShortBreak,
+            longBreak: newLongBreak
+        }));
+
+        if (!state.isRunning) {
+            state.timeRemaining = DURATIONS[state.currentSession];
+            state.totalTime = DURATIONS[state.currentSession];
+            emit('sessionChange', {
+                session: state.currentSession,
+                timeRemaining: state.timeRemaining,
+                wasRunning: false
+            });
+        }
     }
 
     // ========================================
@@ -244,7 +275,8 @@ const TimerModule = (function() {
         pause,
         reset,
         setSession,
-        
+        updateDurations,
+
         // Getters
         getTimeRemaining,
         getTotalTime,
@@ -255,14 +287,14 @@ const TimerModule = (function() {
         getSessionCount,
         getDurations,
         getSessionTypes,
-        
+
         // Event system
         on,
         off,
-        
+
         // Utilities
         formatTime,
-        
+
         // Constants (exposed for convenience)
         SESSION_TYPES,
         POMODOROS_BEFORE_LONG_BREAK
