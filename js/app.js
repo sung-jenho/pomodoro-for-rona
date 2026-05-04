@@ -33,6 +33,34 @@ const App = (function () {
         // Initialize Settings
         SettingsModule.init();
 
+        // Initialize Garden
+        GardenModule.init();
+
+        // Initialize Quick Notes
+        QuickNotesModule.init();
+
+        // Initialize Weather
+        WeatherModule.init();
+
+        // Listen for weather suggestion clicks
+        document.addEventListener('applyWeatherSuggestion', (e) => {
+            const sound = e.detail.sound;
+            const slider = document.querySelector(`.volume-slider[data-sound="${sound}"]`);
+            if (slider) {
+                slider.value = 70;
+                slider.dispatchEvent(new Event('input', { bubbles: true }));
+            }
+        });
+
+        // Initialize Focus Companion
+        FocusCompanionModule.init();
+
+        // Initialize Daily Quote
+        DailyQuoteModule.init();
+
+        // Initialize Custom Alarm
+        CustomAlarmModule.init();
+
         // Spotify Widget - plain player without header
 
         // Generate animated favicon from timer.json Lottie animation
@@ -136,6 +164,13 @@ const App = (function () {
 
         // Session changed manually
         TimerModule.on('sessionChange', () => {
+            // Show quick notes for focus sessions, hide for breaks
+            const session = TimerModule.getCurrentSession();
+            if (session === TimerModule.SESSION_TYPES.POMODORO) {
+                QuickNotesModule.show();
+            } else {
+                QuickNotesModule.hide();
+            }
             updateUI();
         });
 
@@ -157,6 +192,15 @@ const App = (function () {
 
             // Play sound if available
             playNotificationSound();
+
+            // Notify garden: break was taken properly (not skipped)
+            if (data.session === TimerModule.SESSION_TYPES.SHORT_BREAK || data.session === TimerModule.SESSION_TYPES.LONG_BREAK) {
+                GardenModule.onBreakTaken();
+                FocusCompanionModule.onBreakStart();
+            }
+            if (data.session === TimerModule.SESSION_TYPES.LONG_BREAK) {
+                FocusCompanionModule.onLongBreak();
+            }
         });
 
         // Pomodoro completed
@@ -168,6 +212,12 @@ const App = (function () {
 
             // Record focus session for weekly stats
             StatsModule.recordFocusSession();
+
+            // Grow the garden plant
+            GardenModule.onPomodoroComplete();
+
+            // Companion celebrates
+            FocusCompanionModule.onSessionComplete();
         });
 
         // Auto-switch between sessions
@@ -203,6 +253,8 @@ const App = (function () {
     // ========================================
     function handleStart() {
         TimerModule.start();
+        FocusCompanionModule.onSessionStart();
+        DailyQuoteModule.show();
     }
 
     function handlePause() {
@@ -215,6 +267,15 @@ const App = (function () {
 
     function handleTabClick(event) {
         const sessionType = event.currentTarget.dataset.session;
+        const currentSession = TimerModule.getCurrentSession();
+
+        // Detect break-skipping: switching from a break to focus while timer was running
+        if ((currentSession === TimerModule.SESSION_TYPES.SHORT_BREAK || currentSession === TimerModule.SESSION_TYPES.LONG_BREAK)
+            && sessionType === TimerModule.SESSION_TYPES.POMODORO
+            && TimerModule.isRunning()) {
+            GardenModule.onBreakSkipped();
+        }
+
         UIModule.markSessionSelected();
         if (sessionType) {
             TimerModule.setSession(sessionType);
@@ -282,22 +343,47 @@ const App = (function () {
                 case '1':
                     // 1: Focus session
                     event.preventDefault();
+                    detectBreakSkip(TimerModule.SESSION_TYPES.POMODORO);
                     TimerModule.setSession(TimerModule.SESSION_TYPES.POMODORO);
                     break;
 
                 case '2':
                     // 2: Short break
                     event.preventDefault();
+                    detectBreakSkip(TimerModule.SESSION_TYPES.SHORT_BREAK);
                     TimerModule.setSession(TimerModule.SESSION_TYPES.SHORT_BREAK);
                     break;
 
                 case '3':
                     // 3: Long break
                     event.preventDefault();
+                    detectBreakSkip(TimerModule.SESSION_TYPES.LONG_BREAK);
                     TimerModule.setSession(TimerModule.SESSION_TYPES.LONG_BREAK);
+                    break;
+
+                case 'n':
+                    // N: Toggle quick notes
+                    event.preventDefault();
+                    QuickNotesModule.toggle();
+                    break;
+
+                case 'b':
+                    // B: Toggle focus buddy
+                    event.preventDefault();
+                    FocusCompanionModule.toggle();
                     break;
             }
         });
+    }
+
+    function detectBreakSkip(targetSession) {
+        const currentSession = TimerModule.getCurrentSession();
+        // Detect break-skipping: switching from a running break to focus
+        if ((currentSession === TimerModule.SESSION_TYPES.SHORT_BREAK || currentSession === TimerModule.SESSION_TYPES.LONG_BREAK)
+            && targetSession === TimerModule.SESSION_TYPES.POMODORO
+            && TimerModule.isRunning()) {
+            GardenModule.onBreakSkipped();
+        }
     }
 
     function toggleTimer() {
@@ -345,8 +431,13 @@ const App = (function () {
     }
 
     function playNotificationSound() {
-        // Play alarm sound using Web Audio API
-        UIModule.playAlarmSound(3);
+        // Play custom alarm if selected and available, otherwise use default
+        const alarmType = localStorage.getItem('pomodoro-alarm-type') || 'digital';
+        if (alarmType === 'custom' && CustomAlarmModule.hasCustomAlarm()) {
+            CustomAlarmModule.play();
+        } else {
+            UIModule.playAlarmSound(3);
+        }
     }
 
     // ========================================

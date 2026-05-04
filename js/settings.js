@@ -18,6 +18,7 @@ const SettingsModule = (function () {
 
         const alarmType = localStorage.getItem('pomodoro-alarm-type') || 'digital';
         const prewarnEnabled = localStorage.getItem('pomodoro-prewarning') !== 'false';
+        const hasCustomAlarm = !!localStorage.getItem('pomodoro-custom-alarm');
 
         panel.innerHTML = `
             <div class="bg-upload-header">
@@ -28,13 +29,14 @@ const SettingsModule = (function () {
                 ${buildInputRow('Focus (min)', 'setting-pomodoro', durations.pomodoro / 60, 1, 120)}
                 ${buildInputRow('Short Break', 'setting-shortBreak', durations.shortBreak / 60, 1, 60)}
                 ${buildInputRow('Long Break', 'setting-longBreak', durations.longBreak / 60, 1, 60)}
-                
+
                 <div class="bg-upload-row">
                     <span class="bg-upload-label">Alarm Sound</span>
                     <select id="setting-alarm" class="settings-select">
                         <option value="digital" ${alarmType === 'digital' ? 'selected' : ''}>Digital</option>
                         <option value="softBell" ${alarmType === 'softBell' ? 'selected' : ''}>Soft Bell</option>
                         <option value="gong" ${alarmType === 'gong' ? 'selected' : ''}>Gong</option>
+                        ${hasCustomAlarm ? `<option value="custom" ${alarmType === 'custom' ? 'selected' : ''}>Custom Upload</option>` : ''}
                     </select>
                 </div>
                 

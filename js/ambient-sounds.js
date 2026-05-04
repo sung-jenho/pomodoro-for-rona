@@ -461,7 +461,11 @@ const AmbientSoundsModule = (function () {
         }
 
         if (ambientControls) {
-            ambientControls.style.display = state.enabled ? 'block' : 'none';
+            if (state.enabled) {
+                ambientControls.classList.add('open');
+            } else {
+                ambientControls.classList.remove('open');
+            }
         }
 
         if (sliders) {
