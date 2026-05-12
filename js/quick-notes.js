@@ -12,6 +12,7 @@ const QuickNotesModule = (function () {
     let notes = [];
     let isDragging = false;
     let dragStartX, dragStartY, startLeft, startTop;
+    let notesAnim = null;
 
     function loadNotes() {
         try {
@@ -33,10 +34,13 @@ const QuickNotesModule = (function () {
         if (!container || !list) return;
 
         list.innerHTML = '';
+        const lottieEl = container.querySelector('.notes-lottie');
         if (notes.length === 0) {
             empty.style.display = 'block';
+            if (lottieEl) lottieEl.style.display = 'block';
         } else {
             empty.style.display = 'none';
+            if (lottieEl) lottieEl.style.display = 'none';
             notes.forEach((note, index) => {
                 const item = document.createElement('div');
                 item.className = 'quick-note-item';
@@ -103,6 +107,18 @@ const QuickNotesModule = (function () {
         loadNotes();
         const container = document.getElementById('quick-notes');
         if (!container) return;
+
+        // Init notes lottie
+        const lottieContainer = container.querySelector('.notes-lottie');
+        if (lottieContainer && typeof lottie !== 'undefined') {
+            notesAnim = lottie.loadAnimation({
+                container: lottieContainer,
+                renderer: 'svg',
+                loop: true,
+                autoplay: true,
+                path: 'lottiefiles/notes.json'
+            });
+        }
 
         // Restore saved position
         const savedPos = JSON.parse(localStorage.getItem(POS_KEY) || 'null');

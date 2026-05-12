@@ -18,6 +18,7 @@ const SettingsModule = (function () {
 
         const alarmType = localStorage.getItem('pomodoro-alarm-type') || 'digital';
         const prewarnEnabled = localStorage.getItem('pomodoro-prewarning') !== 'false';
+        const customFilename = localStorage.getItem('pomodoro-custom-alarm-filename');
         const hasCustomAlarm = !!localStorage.getItem('pomodoro-custom-alarm');
 
         panel.innerHTML = `
@@ -32,12 +33,16 @@ const SettingsModule = (function () {
 
                 <div class="bg-upload-row">
                     <span class="bg-upload-label">Alarm Sound</span>
-                    <select id="setting-alarm" class="settings-select">
-                        <option value="digital" ${alarmType === 'digital' ? 'selected' : ''}>Digital</option>
-                        <option value="softBell" ${alarmType === 'softBell' ? 'selected' : ''}>Soft Bell</option>
-                        <option value="gong" ${alarmType === 'gong' ? 'selected' : ''}>Gong</option>
-                        ${hasCustomAlarm ? `<option value="custom" ${alarmType === 'custom' ? 'selected' : ''}>Custom Upload</option>` : ''}
-                    </select>
+                    <div class="custom-select" id="alarm-select">
+                        <div class="custom-select-trigger" data-value="${alarmType}">${alarmType === 'digital' ? 'Digital' : alarmType === 'softBell' ? 'Soft Bell' : alarmType === 'gong' ? 'Gong' : alarmType === 'custom' && customFilename ? customFilename : 'Digital'}</div>
+                        <div class="custom-select-options">
+                            <div class="custom-select-option ${alarmType === 'digital' ? 'selected' : ''}" data-value="digital">Digital</div>
+                            <div class="custom-select-option ${alarmType === 'softBell' ? 'selected' : ''}" data-value="softBell">Soft Bell</div>
+                            <div class="custom-select-option ${alarmType === 'gong' ? 'selected' : ''}" data-value="gong">Gong</div>
+                            ${hasCustomAlarm && customFilename ? `<div class="custom-select-option ${alarmType === 'custom' ? 'selected' : ''}" data-value="custom">${customFilename}</div>` : ''}
+                        </div>
+                    </div>
+                    <input type="hidden" id="setting-alarm" value="${alarmType}">
                 </div>
                 
                 <div class="bg-upload-row">
@@ -74,6 +79,35 @@ const SettingsModule = (function () {
             localStorage.setItem('pomodoro-prewarning', pwEnabled ? 'true' : 'false');
 
             panel.remove();
+        });
+
+        // Custom dropdown logic
+        const customSelect = panel.querySelector('#alarm-select');
+        const trigger = customSelect.querySelector('.custom-select-trigger');
+        const options = customSelect.querySelector('.custom-select-options');
+        const hiddenInput = panel.querySelector('#setting-alarm');
+
+        trigger.addEventListener('click', (e) => {
+            e.stopPropagation();
+            customSelect.classList.toggle('open');
+        });
+
+        options.querySelectorAll('.custom-select-option').forEach(opt => {
+            opt.addEventListener('click', (e) => {
+                e.stopPropagation();
+                options.querySelectorAll('.custom-select-option').forEach(o => o.classList.remove('selected'));
+                opt.classList.add('selected');
+                trigger.textContent = opt.textContent;
+                trigger.setAttribute('data-value', opt.getAttribute('data-value'));
+                hiddenInput.value = opt.getAttribute('data-value');
+                customSelect.classList.remove('open');
+            });
+        });
+
+        document.addEventListener('click', (e) => {
+            if (!customSelect.contains(e.target)) {
+                customSelect.classList.remove('open');
+            }
         });
 
         // Attach stepper events
@@ -114,6 +148,17 @@ const SettingsModule = (function () {
         const toggleBtn = document.getElementById('settings-toggle');
         if (toggleBtn) {
             toggleBtn.addEventListener('click', renderSettingsPanel);
+        }
+
+        const lottieContainer = document.getElementById('settings-lottie');
+        if (lottieContainer && typeof lottie !== 'undefined') {
+            lottie.loadAnimation({
+                container: lottieContainer,
+                renderer: 'svg',
+                loop: true,
+                autoplay: true,
+                path: 'lottiefiles/settings.json'
+            });
         }
     }
 

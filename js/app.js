@@ -61,6 +61,9 @@ const App = (function () {
         // Initialize Custom Alarm
         CustomAlarmModule.init();
 
+        // Initialize Stretch Prompts
+        StretchPromptModule.init();
+
         // Spotify Widget - plain player without header
 
         // Generate animated favicon from timer.json Lottie animation
@@ -197,6 +200,11 @@ const App = (function () {
             if (data.session === TimerModule.SESSION_TYPES.SHORT_BREAK || data.session === TimerModule.SESSION_TYPES.LONG_BREAK) {
                 GardenModule.onBreakTaken();
                 FocusCompanionModule.onBreakStart();
+            }
+
+            // Suggest stretch when a pomodoro completes (break is about to start)
+            if (data.session === TimerModule.SESSION_TYPES.POMODORO) {
+                StretchPromptModule.onBreakStart();
             }
             if (data.session === TimerModule.SESSION_TYPES.LONG_BREAK) {
                 FocusCompanionModule.onLongBreak();

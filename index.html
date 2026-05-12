@@ -28,6 +28,7 @@
                 allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
                 loading="lazy">
             </iframe>
+            
             <div class="iframe-drag-overlay"></div>
         </div>
     </div>
@@ -57,6 +58,7 @@
         </div>
         <div class="quick-notes-list"></div>
         <div class="quick-notes-empty">No notes yet</div>
+        <div id="notes-lottie" class="notes-lottie"></div>
         <button class="quick-notes-clear">Clear all</button>
     </section>
     <div id="focus-companion" class="focus-companion" aria-label="Focus companion">
@@ -71,6 +73,7 @@
         </div>
     </div>
     <div id="daily-quote" class="daily-quote" aria-label="Daily quote"></div>
+    <div id="stretch-prompt" class="stretch-prompt" aria-label="Stretch suggestion"></div>
     <main class="app-container theme-pomodoro" role="main">
         <header class="app-header">
 
@@ -192,8 +195,8 @@
                     <input type="file" class="alarm-upload-input" accept=".mp3,.wav,audio/mpeg,audio/wav">
                     <span class="alarm-upload-btn">Choose File</span>
                 </label>
-                <button class="alarm-play-btn" aria-label="Preview alarm"> </button>
-                <button class="alarm-clear-btn" aria-label="Clear alarm"> </button>
+                <button class="alarm-play-btn" aria-label="Preview alarm">▶</button>
+                <button class="alarm-clear-btn" aria-label="Clear alarm">✕</button>
             </div>
             <div class="alarm-status"></div>
         </section>
@@ -213,19 +216,18 @@
         style="position: fixed; bottom: 2rem; right: 2rem; display: flex; gap: 1rem; z-index: 10;">
         <button id="settings-toggle" class="bg-upload-toggle flex-static" style="position: static;"
             aria-label="Timer Settings" title="Timer Settings">
-            <svg viewBox="0 0 24 24" aria-hidden="true" width="22" height="22" fill="currentColor">
-                <path
-                    d="M19.14,12.94c0.04-0.3,0.06-0.61,0.06-0.94c0-0.32-0.02-0.64-0.06-0.94l2.03-1.58c0.18-0.14,0.23-0.41,0.12-0.61 l-1.92-3.32c-0.12-0.22-0.37-0.29-0.59-0.22l-2.39,0.96c-0.5-0.38-1.03-0.7-1.62-0.94L14.4,2.81c-0.04-0.24-0.24-0.41-0.48-0.41 h-3.84c-0.24,0-0.43,0.17-0.47,0.41L9.25,5.35C8.66,5.59,8.12,5.92,7.63,6.29L5.24,5.33c-0.22-0.08-0.47,0-0.59,0.22L2.73,8.87 C2.62,9.08,2.66,9.34,2.86,9.48l2.03,1.58C4.84,11.36,4.8,11.69,4.8,12s0.02,0.64,0.06,0.94l-2.03,1.58 c-0.18,0.14-0.23,0.41-0.12,0.61l1.92,3.32c0.12,0.22,0.37,0.29,0.59,0.22l2.39-0.96c0.5,0.38,1.03,0.7,1.62,0.94l0.36,2.54 C13.57,21.83,13.77,22,14.01,22h3.84c0.24,0,0.43-0.17,0.47-0.41l0.36-2.54c0.59-0.24,1.13-0.56,1.62-0.94l2.39,0.96 c0.22,0.08,0.47,0,0.59-0.22l1.92-3.32c0.12-0.22,0.07-0.49-0.12-0.61L19.14,12.94z M12,15.6c-1.98,0-3.6-1.62-3.6-3.6 s1.62-3.6,3.6-3.6s3.6,1.62,3.6,3.6S13.98,15.6,12,15.6z" />
-            </svg>
+            <div id="settings-lottie" class="lottie-icon" aria-hidden="true"></div>
+        </button>
+        <button id="custom-alarm-toggle" class="bg-upload-toggle flex-static" style="position: static;"
+            aria-label="Custom alarm sound" title="Custom alarm sound">
+            <div id="notif-lottie" class="lottie-icon" aria-hidden="true"></div>
         </button>
         <button id="bg-upload-toggle" class="bg-upload-toggle flex-static" style="position: static;"
             aria-label="Customize backgrounds" title="Upload custom backgrounds">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path
-                    d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z" />
-            </svg>
+            <div id="gallery-lottie" class="lottie-icon" aria-hidden="true"></div>
         </button>
     </div>
+
     <script src="js/timer.js"></script>
     <script src="js/ambient-sounds.js"></script>
     <script src="js/ui.js"></script>
@@ -238,6 +240,7 @@
     <script src="js/focus-companion.js"></script>
     <script src="js/daily-quote.js"></script>
     <script src="js/custom-alarm.js"></script>
+    <script src="js/stretch-prompts.js"></script>
     <script src="js/app.js"></script>
     <script>
     (function() {

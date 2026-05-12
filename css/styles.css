@@ -806,10 +806,35 @@ kbd {
     transform: scale(0.95);
 }
 
-.bg-upload-toggle svg {
-    width: 22px;
-    height: 22px;
+.bg-upload-toggle svg,
+.bg-upload-toggle .lottie-icon {
+    width: 45px;
+    height: 45px;
     fill: currentColor;
+}
+
+#notif-lottie.lottie-icon {
+    width: 55px;
+    height: 55px;
+}
+
+.bottom-tools .bg-upload-toggle {
+    background: transparent;
+    border: none;
+    backdrop-filter: none;
+    width: auto;
+    height: auto;
+    padding: 0;
+}
+
+.bottom-tools .bg-upload-toggle:hover {
+    background: transparent;
+    border: none;
+    transform: scale(1.15);
+}
+
+.bottom-tools .bg-upload-toggle:active {
+    transform: scale(0.95);
 }
 
 .bg-upload-panel {
@@ -1024,18 +1049,164 @@ kbd {
 }
 
 .settings-select {
-    background: rgba(0, 0, 0, 0.2);
-    border: 1px solid rgba(255, 255, 255, 0.15);
-    border-radius: var(--radius-sm);
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    background: rgba(255, 255, 255, 0.06);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='rgba(255,255,255,0.5)' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    background-size: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
     color: var(--color-text);
-    padding: 3px 6px;
-    font-size: var(--font-size-xs);
+    padding: 8px 32px 8px 12px;
+    font-size: 13px;
+    font-weight: 500;
     cursor: pointer;
     outline: none;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    min-width: 120px;
+    letter-spacing: 0.01em;
+}
+
+.settings-select:hover {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.2);
+}
+
+.settings-select:focus {
+    border-color: rgba(255, 255, 255, 0.3);
+    box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.08);
 }
 
 .settings-select option {
-    background: var(--color-bg);
+    background: rgba(25, 25, 30, 0.95);
+    color: var(--color-text);
+    font-size: 13px;
+    padding: 8px 12px;
+}
+
+/* Custom Select Dropdown */
+.custom-select {
+    position: relative;
+    min-width: 100px;
+    font-size: var(--font-size-xs);
+    font-weight: 500;
+}
+
+.custom-select-trigger {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+    color: var(--color-text);
+    padding: 5px 26px 5px 10px;
+    cursor: pointer;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    letter-spacing: 0.01em;
+    position: relative;
+    user-select: none;
+    text-align: left;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.custom-select-trigger::after {
+    content: '';
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 12px;
+    height: 12px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='rgba(255,255,255,0.5)' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: 12px;
+    transition: transform 0.2s ease;
+    pointer-events: none;
+}
+
+.custom-select.open .custom-select-trigger::after {
+    transform: translateY(-50%) rotate(180deg);
+}
+
+.custom-select-trigger:hover {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.2);
+}
+
+.custom-select-trigger:active {
+    background: rgba(255, 255, 255, 0.12);
+}
+
+.custom-select-options {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    min-width: 100%;
+    background: rgba(28, 28, 36, 0.98);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 12px;
+    padding: 6px;
+    z-index: 1000;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-6px) scale(0.97);
+    transform-origin: top right;
+    transition: opacity 0.2s ease, visibility 0.2s ease, transform 0.2s ease;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
+    max-height: 220px;
+    overflow-y: auto;
+}
+
+.custom-select.open .custom-select-options {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0) scale(1);
+}
+
+.custom-select-option {
+    padding: 8px 12px;
+    border-radius: 8px;
+    color: var(--color-text);
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    overflow: hidden;
+    font-weight: 400;
+    letter-spacing: 0.01em;
+}
+
+.custom-select-option:hover {
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.custom-select-option.selected {
+    background: rgba(255, 255, 255, 0.12);
+    font-weight: 500;
+    color: var(--color-text);
+}
+
+.custom-select-options::-webkit-scrollbar {
+    width: 4px;
+}
+
+.custom-select-options::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.custom-select-options::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 2px;
 }
 
 .settings-checkbox-wrapper {
@@ -1714,6 +1885,13 @@ kbd {
     padding: var(--spacing-md) 0;
 }
 
+.notes-lottie {
+    width: 80px;
+    height: 80px;
+    margin: 0 auto var(--spacing-sm);
+    opacity: 0.5;
+}
+
 .quick-notes-clear {
     background: none;
     border: none;
@@ -2046,24 +2224,100 @@ kbd {
 .quote-author {
     font-size: 12px;
     color: var(--color-text-muted);
-    opacity: 0.6;
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
+}
+
+/* ========================================
+   Stretch Prompts
+   ======================================== */
+.stretch-prompt {
+    position: fixed;
+    bottom: 100px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: rgba(15, 15, 20, 0.92);
+    backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: var(--radius-lg);
+    padding: 18px 24px;
+    max-width: 340px;
+    width: 85%;
+    z-index: 150;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.4s ease, visibility 0.4s ease, transform 0.4s ease;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
+    text-align: center;
+}
+
+.stretch-prompt.visible {
+    opacity: 1;
+    visibility: visible;
+    transform: translateX(-50%) translateY(0);
+}
+
+.stretch-emoji {
+    font-size: 28px;
+    margin-bottom: 6px;
+}
+
+.stretch-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--color-text);
+    margin-bottom: 6px;
+}
+
+.stretch-desc {
+    font-size: 12px;
+    line-height: 1.6;
+    color: var(--color-text-muted);
+}
+
+.stretch-dismiss {
+    position: absolute;
+    top: 6px;
+    right: 10px;
+    background: none;
+    border: none;
+    color: var(--color-text-muted);
+    font-size: 16px;
+    cursor: pointer;
+    padding: 2px 6px;
+    line-height: 1;
+    transition: color var(--transition-base);
+}
+
+.stretch-dismiss:hover {
+    color: var(--color-text);
 }
 
 /* ========================================
    Custom Alarm
    ======================================== */
 .custom-alarm {
+    position: fixed;
+    bottom: 80px;
+    right: var(--spacing-xl);
+    width: 320px;
     background: rgba(15, 15, 20, 0.85);
     backdrop-filter: blur(12px);
     border: 1px solid rgba(255, 255, 255, 0.06);
     border-radius: var(--radius-md);
     padding: 10px 14px;
-    margin-top: 12px;
+    z-index: 20;
     display: flex;
     flex-direction: column;
     gap: 8px;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(10px);
+    transition: opacity 0.3s ease, visibility 0.3s ease, transform 0.3s ease;
+}
+
+.custom-alarm.visible {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
 }
 
 .alarm-header {

@@ -14,9 +14,52 @@ const CustomAlarmModule = (function () {
     let currentAudioBlob = null;
     let currentFilename = null;
 
+    function showPanel() {
+        const container = document.getElementById('custom-alarm');
+        if (container) container.classList.add('visible');
+    }
+
+    function hidePanel() {
+        const container = document.getElementById('custom-alarm');
+        if (container) container.classList.remove('visible');
+    }
+
+    function togglePanel() {
+        const container = document.getElementById('custom-alarm');
+        if (!container) return;
+        container.classList.toggle('visible');
+    }
+
     function init() {
         const container = document.getElementById('custom-alarm');
         if (!container) return;
+
+        // Init notif lottie
+        const lottieContainer = document.getElementById('notif-lottie');
+        if (lottieContainer && typeof lottie !== 'undefined') {
+            lottie.loadAnimation({
+                container: lottieContainer,
+                renderer: 'svg',
+                loop: true,
+                autoplay: true,
+                path: 'lottiefiles/notif.json'
+            });
+        }
+
+        // Toggle button (like settings/background upload)
+        const toggleBtn = document.getElementById('custom-alarm-toggle');
+        toggleBtn?.addEventListener('click', (e) => {
+            e.stopPropagation();
+            togglePanel();
+        });
+
+        document.addEventListener('click', (e) => {
+            if (!container.classList.contains('visible')) return;
+            const t = e.target;
+            if (toggleBtn && (t === toggleBtn || toggleBtn.contains(t))) return;
+            if (container.contains(t)) return;
+            hidePanel();
+        });
 
         const uploadInput = container.querySelector('.alarm-upload-input');
         const playBtn = container.querySelector('.alarm-play-btn');

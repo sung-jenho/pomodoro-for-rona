@@ -283,6 +283,18 @@ const BackgroundUploadModule = (function () {
     // Initialization
     // ========================================
     function init() {
+        // Init gallery lottie
+        const lottieContainer = document.getElementById('gallery-lottie');
+        if (lottieContainer && typeof lottie !== 'undefined') {
+            lottie.loadAnimation({
+                container: lottieContainer,
+                renderer: 'svg',
+                loop: true,
+                autoplay: true,
+                path: 'lottiefiles/gallery.json'
+            });
+        }
+
         // Add the toggle button to the UI
         const toggleBtn = document.getElementById('bg-upload-toggle');
         if (toggleBtn) {
